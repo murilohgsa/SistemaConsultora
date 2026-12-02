@@ -154,7 +154,7 @@
     fill:none;
 }
 
-/* ---------- sair da conta ---------- */
+/* sair da conta */
 
 .botaoSair{
     display:flex;
@@ -204,7 +204,7 @@
     color:#fff;
 }
 
-/* ---------- responsividade ---------- */
+/* torna responsivo */
 
 @media (max-width:560px){
     .mainPerfil{padding:32px 16px 48px;}

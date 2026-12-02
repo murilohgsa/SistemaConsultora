@@ -1,26 +1,3 @@
-/* =====================================================================
-   BONECO / MANEQUIM DO LOOK (compartilhado)
-   ---------------------------------------------------------------------
-   Usado na tela da consultora (gerenciamento.js) e na tela do cliente
-   (looksCliente.js). Precisa ser carregado ANTES desses arquivos no HTML,
-   porque eles usam PARTES_CORPO, escaparHtml, montarBoneco e montarManequim.
-   O visual fica em static/boneco.css.
-
-   [NOVO] O que mudou nesta versão:
-     - montarManequim(): desenha um manequim elegante em SVG (estilo
-       "dress form" de ateliê) com 5 ÁREAS DE SOLTAR, uma para cada parte
-       do corpo. As peças escolhidas aparecem POR CIMA do corpo, no lugar
-       certo (boné na cabeça, camisa no tronco, calça nas pernas...).
-       O arrastar e soltar em si é ligado no gerenciamento.js.
-     - montarBoneco(): desenha a miniatura do look como uma COLAGEM
-       organizada (grade de cartões), usada no feed, grades e detalhes.
-     - Os nomes das partes ficaram mais "de moda": Parte de cima, Parte de
-       baixo, Calçados... (os NÚMEROS 1 a 5 continuam iguais aos do banco).
-   ===================================================================== */
-
-// Nomes das partes do corpo. Os números são os mesmos da tabela parte_corpo
-// do banco (1 cabeça, 2 tronco, 3 cintura, 4 pés, 5 acessório).
-// [NOVO] só o TEXTO mostrado na tela mudou, para ficar mais claro para a consultora.
 const PARTES_CORPO = {
   1: 'Cabeça',
   2: 'Parte de cima',
@@ -29,8 +6,6 @@ const PARTES_CORPO = {
   5: 'Acessórios'
 };
 
-// [NOVO] Ícones (SVG em linha) de cada parte do corpo, usados nos chips de filtro,
-// nas áreas vazias do manequim e no resumo do look.
 const ICONES_PARTES = {
   1: '<svg viewBox="0 0 24 24"><path d="M4 15c0-4.4 3.6-8 8-8s8 3.6 8 8"/><path d="M2 15h20"/><path d="M12 7V5"/></svg>',
   2: '<svg viewBox="0 0 24 24"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.7-2 3-4 3S8.5 4.7 8 3Z"/></svg>',
@@ -39,23 +14,20 @@ const ICONES_PARTES = {
   5: '<svg viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>'
 };
 
-// [REVISÃO] Antes, peça sem foto apontava para /static/img/peca_padrao.png, arquivo
-// que não existe no projeto (dava erro 404 e imagem quebrada). Agora usamos um
-// desenho de cabide embutido (SVG em "data URI"), que nunca falha.
+
 const IMAGEM_PADRAO = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F4EFE8"/>' +
   '<path d="M50 30a6 6 0 1 1 6 6c-3 0-6 2-6 5v3l30 18c3 2 2 6-2 6H22c-4 0-5-4-2-6l30-18" fill="none" stroke="#B9A792" stroke-width="3" stroke-linecap="round"/></svg>'
 );
 
-// Evita que nomes digitados pelo usuário (ex.: "<b>") virem HTML na tela
+
 function escaparHtml(texto) {
   const div = document.createElement('div');
   div.textContent = texto == null ? '' : texto;
   return div.innerHTML;
 }
 
-// Separa uma lista de peças por parte do corpo: { 1: [...], 2: [...], ... }
-// Peça com categoria sem parte do corpo entra como acessório para não sumir.
+
 function separarPorParte(pecas) {
   const porParte = { 1: [], 2: [], 3: [], 4: [], 5: [] };
   pecas.forEach(peca => {
@@ -65,18 +37,6 @@ function separarPorParte(pecas) {
   return porParte;
 }
 
-/* ---------- miniatura do look (COLAGEM) ----------
-   [NOVO VISUAL] Antes as fotos ficavam pequenas e "soltas" num boneco
-   (cabeça > tronco > pernas > pés, acessórios ao lado). Agora o look é uma
-   COLAGEM organizada, como um moodboard / post em carrossel do Instagram:
-     - as peças viram cartões de cantos arredondados numa grade quadrada;
-     - a PEÇA PRINCIPAL (parte de cima, ex.: camisa ou vestido) fica no
-       cartão maior; depois vêm parte de baixo, calçados, cabeça e acessórios;
-     - o desenho da grade muda conforme a quantidade de peças (1 a 9), sempre
-       preenchendo o quadrado sem sobrar espaço (classes qtd1 ... qtd9 no
-       boneco.css). Com mais de 9 peças, o último cartão mostra "+N".
-   O nome continua montarBoneco para não precisar mudar quem já usa
-   (feed da cliente, grades de looks, detalhe do look, stories). */
 const ORDEM_COLAGEM = [2, 3, 4, 1, 5];   // parte de cima primeiro, acessórios por último
 const MAXIMO_COLAGEM = 9;
 
@@ -88,7 +48,6 @@ function montarBoneco(pecas) {
     return '<div class="colagemLook qtd1"><figure class="cartaoColagem vazio"><img src="' + IMAGEM_PADRAO + '" alt=""></figure></div>';
   }
 
-  // com mais de 9 peças: mostra 8 e o nono cartão vira "+N"
   const sobra = ordenadas.length > MAXIMO_COLAGEM ? ordenadas.length - (MAXIMO_COLAGEM - 1) : 0;
   const visiveis = sobra ? ordenadas.slice(0, MAXIMO_COLAGEM - 1) : ordenadas;
   const qtd = sobra ? MAXIMO_COLAGEM : visiveis.length;
@@ -105,25 +64,10 @@ function montarBoneco(pecas) {
     </div>`;
 }
 
-/* ---------- manequim interativo (aba "Montar looks") ----------
-   [NOVO] Devolve o HTML do manequim com as áreas de soltar.
-   Cada área tem data-parte (1 a 5) — é isso que o gerenciamento.js lê no
-   evento "drop" para saber onde a peça foi solta.
-
-   Como as peças ficam POR CIMA do corpo:
-     O manequim é um SVG desenhado num "quadro" de 200 x 460.
-     Cada área (.zonaManequim) é posicionada em PORCENTAGEM sobre esse quadro
-     (ex.: a parte de cima ocupa de 17% a 44% da altura), então tudo
-     acompanha o tamanho da tela sem distorcer.
-     A foto da peça usa object-fit: contain, aparecendo inteira na área.
-
-   Parâmetro:
-     pecas -> lista das peças do look em montagem (com parte_corpo) */
 function montarManequim(pecas) {
   const porParte = separarPorParte(pecas);
 
-  // peças dentro de uma área: cada uma é arrastável (para tirar do corpo)
-  // e tem um botão X para remover
+  // peças dentro de uma área para arrastar
   const pecasNaZona = parte => porParte[parte].map((peca, i) => `
     <figure class="pecaVestida" draggable="true" data-id="${peca.id_peca}" data-origem="manequim"
             style="--ordem:${i}" title="${escaparHtml(peca.titulo)}">

@@ -4,13 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Isabela Andrade — Adicionar peça</title>
-  <!--
-    [NOVO VISUAL] Igual à janela "Nova peça" da consultora, como o
-    "Criar nova publicação" do Instagram: foto grande à esquerda e os
-    campos à direita. Mesmas cores e fontes originais.
-    Estilos: tema.css + gerenciamento.css (formulário) + cliente.css.
-    Lógica (pré-visualização da foto e validação): static/adicionarPeca.js
-  -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -28,7 +22,6 @@
       </a>
       <span class="logo">Isabela Andrade</span>
       <div class="acoesTopo">
-        <!-- sininho: o número e a lista vêm de /notificacoes (static/notificacoes.js) -->
         <div class="areaNotificacoes">
           <button class="botaoIcone botaoNotificacao" id="btnNotificacoes" type="button"
                   aria-label="Notificações" aria-expanded="false" aria-controls="painelNotificacoes">
@@ -48,7 +41,7 @@
     <div class="cartaoNovaPeca">
       <h1 class="cabecalhoModal">Nova peça</h1>
 
-      <!-- [NOVO] mensagens do Flask (antes a cliente não via se deu certo ou errado) -->
+      <!-- mensagens do Flask -->
       {% with mensagens = get_flashed_messages(with_categories=true) %}
         {% for categoria, msg in mensagens %}
           <p class="msgRetorno {{ categoria }} msgModal">{{ msg }}</p>
@@ -59,7 +52,6 @@
             action="{{ url_for('adicionar_peca') }}" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="id_cliente" value="{{ id_cliente }}">
 
-        <!-- área da foto: clicar ou arrastar a imagem; mostra a prévia -->
         <label class="areaFoto" id="areaFoto">
           <input type="file" id="imagemPeca" name="imagem" accept="image/*" required>
           <img id="previaFoto" alt="" hidden>
@@ -80,9 +72,6 @@
             {% endfor %}
           </select>
 
-          <!-- [REVISÃO] os valores eram minúsculos e sem acento ("verao"), mas a
-               consultora cadastra "Verão". Com valores diferentes o filtro de
-               estação não encontrava as peças cadastradas pela cliente. -->
           <fieldset class="grupoCampo">
             <legend class="rotuloSecao">Estação</legend>
             <div class="grupoRadio">

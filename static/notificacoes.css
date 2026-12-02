@@ -1,6 +1,4 @@
-/* =====================================================================
-   NOTIFICAÇÕES DO CLIENTE (sininho) — usado no feed, perfil e adicionar peça
-   ===================================================================== */
+
 
 /* envolve o sininho para o painel abrir logo abaixo dele */
 .areaNotificacoes {
@@ -13,8 +11,6 @@
   position: relative;
 }
 
-/* número de não lidas (mesmo visual do feed.css, repetido aqui para a
-   tela de adicionar peça, que não carrega o feed.css) */
 .areaNotificacoes .contadorNotificacao {
   position: absolute;
   top: -4px;
@@ -34,10 +30,9 @@
   line-height: 1;
 }
 
-/* o display:flex acima ganharia do atributo hidden; isso garante que esconde */
 .areaNotificacoes .contadorNotificacao[hidden] { display: none; }
 
-/* ---------- painel que abre ao clicar no sininho ---------- */
+
 .painelNotificacoes {
   position: absolute;
   top: calc(100% + 14px);
@@ -79,7 +74,7 @@
   text-align: center;
 }
 
-/* cada notificação é um link para o look (o feed.css deixa links brancos; aqui volta ao preto) */
+
 .itemNotificacao {
   display: flex;
   gap: 12px;
@@ -101,13 +96,13 @@
   line-height: 1.35;
 }
 
-/* não lida: fundo de papel + bolinha na lateral */
+
 .itemNotificacao.naoLida {
   background: var(--paper);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-/* mini "look" com as fotos das peças empilhadas em grade 2x2 */
+
 .fotosNotificacao {
   flex: none;
   width: 64px;
@@ -176,7 +171,6 @@
   color: var(--muted);
 }
 
-/* ---------- aviso no canto quando chega look novo ---------- */
 .avisoNovoLook {
   position: fixed;
   right: 24px;

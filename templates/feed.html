@@ -4,23 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Isabela Andrade — Meu guarda-roupa</title>
-<!--
-  [NOVO VISUAL] Tela principal da CLIENTE, no mesmo estilo "Instagram" da tela
-  da consultora (mesmas cores e fontes originais: Bodoni Moda + Jost, preto/bege).
-  De cima para baixo:
-    1. barra superior: logo, comprar, adicionar peça, sininho e foto
-    2. "stories": um círculo para cada look (abre em tela cheia, como story)
-    3. cabeçalho do perfil: foto, nome e números (looks, peças, favoritos)
-    4. abas com ícones: FEED | LOOKS | PEÇAS | COMPRAR
-       - FEED: publicações dos looks, uma embaixo da outra, com anúncios
-               "Patrocinado" de roupas para comprar no meio
-       - LOOKS: grade de looks com busca e filtros
-       - PEÇAS: grade das peças da cliente, filtrável por parte do corpo
-       - COMPRAR: grade de roupas sugeridas pela consultora (anúncios)
-  Estilos: tema.css (base) + gerenciamento.css (componentes do layout Instagram,
-  os mesmos da consultora) + cliente.css (o que é só da cliente).
-  Lógica: static/cliente.js. O sininho continua no static/notificacoes.js.
--->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -32,22 +15,17 @@
 </head>
 <body>
 
-  <!-- =================================================================
-       1. BARRA SUPERIOR
-       ================================================================= -->
   <header class="barraTopo">
     <div class="conteudoBarra">
       <span class="logo">Isabela Andrade</span>
 
       <div class="acoesTopo">
-        <!-- sacola: abre a aba COMPRAR -->
         <button class="botaoIcone" type="button" data-ir-aba="comprar" aria-label="Roupas para comprar" title="Comprar">
           <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         </button>
         <a class="botaoIcone" href="{{ url_for('adicionarPecaCliente') }}" aria-label="Adicionar peça" title="Adicionar peça">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
         </a>
-        <!-- sininho: o número e a lista vêm de /notificacoes (static/notificacoes.js) -->
         <div class="areaNotificacoes">
           <button class="botaoIcone botaoNotificacao" id="btnNotificacoes" type="button"
                   aria-label="Notificações" aria-expanded="false" aria-controls="painelNotificacoes">
@@ -67,21 +45,11 @@
   </header>
 
   <main class="paginaPerfil">
-
-    <!-- =================================================================
-         2. STORIES — um círculo para cada look (mais novo primeiro)
-         [NOVO] o anel colorido marca os looks que a cliente ainda não viu.
-         Clicar abre o look em tela cheia, como um story do Instagram.
-         ================================================================= -->
     <section class="areaStories semFiltros" aria-label="Seus looks em destaque">
       <ul class="stories" id="storiesLooks" role="list">
         <li class="storyCarregando"><span class="anelStory semAnel"><span class="fotoStory"></span></span></li>
       </ul>
     </section>
-
-    <!-- =================================================================
-         3. CABEÇALHO DO PERFIL DA CLIENTE
-         ================================================================= -->
     <section class="cabecalhoPerfil" aria-label="Meu perfil">
       <div class="fotoPerfilGrande"><img src="{{ cliente.foto_perfil or url_for('static', filename='img/foto_perfil.jpg') }}" alt=""></div>
       <div class="infoPerfil">
@@ -104,9 +72,6 @@
       </div>
     </section>
 
-    <!-- =================================================================
-         4. ABAS
-         ================================================================= -->
     <nav class="abasPerfil" role="tablist" aria-label="Seções">
       <button class="abaPerfil" type="button" role="tab" aria-selected="true" data-aba="feed">
         <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3Z"/><path d="M9 21v-6h6v6"/></svg>
@@ -125,15 +90,13 @@
         <span>Comprar</span>
       </button>
     </nav>
-
-    <!-- ABA FEED: publicações dos looks + anúncios no meio -->
+    
     <div class="painelAba" id="painel-feed" role="tabpanel">
       <div class="listaPosts" id="listaPosts">
         <div class="estadoVazio">Carregando seus looks...</div>
       </div>
     </div>
 
-    <!-- ABA LOOKS: grade com busca e filtros (Todos, Favoritos, categorias) -->
     <div class="painelAba" id="painel-looks" role="tabpanel" hidden>
       <div class="barraFiltros">
         <label class="campoBusca buscaFiltro">
@@ -147,9 +110,7 @@
       <div class="gradeFotos" id="gradeLooks"></div>
     </div>
 
-    <!-- ABA PEÇAS: guarda-roupa da cliente -->
     <div class="painelAba" id="painel-pecas" role="tabpanel" hidden>
-      <!-- destaques: um círculo por parte do corpo (filtra a grade) -->
       <ul class="destaques destaquesCliente" id="destaquesPecas" role="list" aria-label="Peças por parte do corpo"></ul>
       <div class="barraFiltros">
         <label class="campoBusca buscaFiltro">
@@ -166,7 +127,6 @@
       <div class="gradeFotos" id="gradePecas"></div>
     </div>
 
-    <!-- ABA COMPRAR: roupas sugeridas pela consultora (tabela anuncio) -->
     <div class="painelAba" id="painel-comprar" role="tabpanel" hidden>
       <p class="introComprar">Sugestões da sua consultora para completar o guarda-roupa.</p>
       <div class="chipsFiltro" id="filtrosComprar" role="toolbar" aria-label="Filtrar por parte do corpo"></div>
@@ -175,7 +135,6 @@
 
   </main>
 
-  <!-- detalhe de look, peça ou anúncio ("publicação" aberta). Preenchido pelo JS. -->
   <div class="modal" id="modalPost" role="dialog" aria-modal="true" aria-label="Detalhe">
     <button class="fecharPost" type="button" data-fechar-modal aria-label="Fechar">
       <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -183,13 +142,11 @@
     <div class="cartaoPost" id="conteudoPost"></div>
   </div>
 
-  <!-- [NOVO] visualizador de story (look em tela cheia, troca sozinho a cada 6s) -->
   <div class="visualizadorStory" id="visualizadorStory" role="dialog" aria-modal="true" aria-label="Story do look" hidden>
     <div class="cartaoStory">
       <div class="barrasStory" id="barrasStory"></div>
       <div class="topoStory">
         <span class="fotoAutor fotoConsultora"><img src="{{ url_for('static', filename='img/avatar_generico.svg') }}" alt=""></span>
-        <!-- [NOVO VISUAL] nome da consultora em destaque (mesma cor do feed) -->
         <strong class="nomeConsultora">Isabela Andrade</strong>
         <span class="tempoStory" id="tempoStory"></span>
         <button class="fecharStory" type="button" id="fecharStory" aria-label="Fechar">
@@ -197,19 +154,16 @@
         </button>
       </div>
       <div class="conteudoStory" id="conteudoStory"></div>
-      <!-- metades invisíveis: tocar à esquerda volta, à direita avança -->
+
       <button class="voltarStory" type="button" id="voltarStory" aria-label="Look anterior"></button>
       <button class="avancarStory" type="button" id="avancarStory" aria-label="Próximo look"></button>
     </div>
   </div>
 
-  <!-- aviso rápido (toast) e aviso de look novo (usado pelo notificacoes.js) -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="avisoNovoLook" id="avisoNovoLook" role="status" hidden></div>
 
 </body>
-<!-- [REVISÃO] removido <script src="/static/script.js">: o arquivo não existe no projeto (dava erro 404 no console) -->
-<!-- boneco.js antes do cliente.js, que usa PARTES_CORPO, escaparHtml e montarBoneco dele -->
 <script src="/static/boneco.js"></script>
 <script src="/static/cliente.js"></script>
 <script src="/static/notificacoes.js"></script>

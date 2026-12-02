@@ -4,19 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Isabela Andrade — Gerenciamento</title>
-<!--
-  [NOVO VISUAL] Tela da consultora no estilo "clean" do Instagram, com as
-  CORES e FONTES ORIGINAIS do sistema (Bodoni Moda + Jost, preto/bege).
-  Estrutura (de cima para baixo), igual a um perfil do Instagram:
-    1. barra superior: logo, busca de clientes, botões
-    2. "stories": um círculo para cada cliente + filtro de clientes
-    3. cabeçalho do perfil: foto grande, nome, números e botões
-    4. "destaques": círculos das partes do corpo (filtram as peças)
-    5. abas com ícones: PEÇAS | LOOKS | MONTAR LOOK | FAVORITOS | RESUMO
-    6. grade de fotos quadradas (3 por linha)
-  [REVISÃO] o login.css não é mais carregado aqui: ele mudava <header>,
-  <main> e <nav> de forma global e "vazava" estilo para esta tela.
--->
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -26,17 +14,9 @@
 </head>
 
 <body>
-
-  <!-- =================================================================
-       1. BARRA SUPERIOR
-       [REVISÃO] removidos o alternador "Visão administrador" e o sininho
-       com o número "1" fixo: eram só desenho e não faziam nada.
-       ================================================================= -->
   <header class="barraTopo">
     <div class="conteudoBarra">
       <span class="logo">Isabela Andrade</span>
-
-      <!-- busca de clientes (filtra os "stories" abaixo) -->
       <label class="campoBusca buscaTopo">
         <span class="somenteLeitor">Pesquisar cliente</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -44,7 +24,6 @@
       </label>
 
       <div class="acoesTopo">
-        <!-- [NOVO] sacola: anúncios de "roupas para comprar" que aparecem no feed das clientes -->
         <button class="botaoIcone" id="btnAnuncios" type="button" aria-label="Anúncios de roupas" title="Anúncios (roupas para comprar)">
           <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         </button>
@@ -59,15 +38,6 @@
   </header>
 
   <main class="paginaPerfil">
-
-    <!-- =================================================================
-         2. STORIES DE CLIENTES + FILTRO DE CLIENTES
-         [NOVO] cada cliente é um círculo (como os stories do Instagram).
-         O anel colorido indica clientes que já têm looks.
-         Filtros: busca (barra superior), chips e ordenação. Tudo é feito
-         no navegador (gerenciamento.js -> "FILTRO DE CLIENTES").
-         Os números de cada cliente vêm do app.py na rota /gerenciamento.
-         ================================================================= -->
     <section class="areaStories" aria-label="Clientes">
       <div class="filtrosClientes">
         <div class="chipsClientes" role="toolbar" aria-label="Filtrar clientes">
@@ -86,7 +56,6 @@
       </div>
 
       <ul class="stories" id="scrollClientes" role="list">
-        <!-- primeiro círculo: cadastrar cliente (como o "Seu story" do Instagram) -->
         <li class="storyNovo">
           <button class="story" type="button" id="btnNovoStory" aria-label="Cadastrar cliente">
             <span class="anelStory semAnel"><span class="fotoStory iconeNovo">
@@ -96,11 +65,6 @@
           </button>
         </li>
         {% for cliente in clientes %}
-        <!--
-          data-* = informações usadas pelo filtro de clientes:
-            data-busca -> nome + e-mail (pesquisa) | data-pecas / data-looks /
-            data-favoritos -> quantidades | data-cadastro -> ordenar por recentes
-        -->
         <li class="linhaCliente"
             data-busca="{{ (cliente.nome or '') ~ ' ' ~ (cliente.email or '') }}"
             data-nome="{{ cliente.nome }}"
@@ -126,10 +90,6 @@
         <span id="textoSemClientes">{% if clientes %}Nenhum cliente encontrado com esse filtro.{% else %}Nenhum cliente cadastrado ainda. Toque em "Novo" para cadastrar.{% endif %}</span>
       </p>
     </section>
-
-    <!-- =================================================================
-         3. CABEÇALHO DO PERFIL (cliente selecionado)
-         ================================================================= -->
     <section class="cabecalhoPerfil" aria-labelledby="nomeClienteAtivo">
       <div class="fotoPerfilGrande"><img id="fotoClienteAtivo" src="/static/img/foto_perfil.jpg" alt=""></div>
 
@@ -139,14 +99,12 @@
           <div class="botoesPerfil">
             <button class="botao botaoPrimario" id="btnAdicionarPeca" type="button">Adicionar peça</button>
             <button class="botao botaoSecundario" type="button" data-ir-aba="montar">Montar look</button>
-            <!-- "..." do perfil: categorias e excluir cliente -->
             <button class="botaoIcone botaoMais" id="btnMaisPerfil" type="button" aria-label="Mais opções" aria-haspopup="dialog">
               <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
             </button>
           </div>
         </div>
 
-        <!-- números, igual a "publicações · seguidores · seguindo" -->
         <ul class="numerosPerfil" aria-label="Resumo do cliente">
           <li><strong id="numPecas">0</strong> peças</li>
           <li><strong id="numLooks">0</strong> looks</li>
@@ -160,16 +118,8 @@
       </div>
     </section>
 
-    <!-- =================================================================
-         4. DESTAQUES (como os "destaques" do Instagram)
-         [NOVO] um círculo para cada parte do corpo. Clicar abre a aba PEÇAS
-         já filtrada por aquela parte. Montado pelo JS (renderizarDestaques).
-         ================================================================= -->
     <ul class="destaques" id="destaques" role="list" aria-label="Peças por parte do corpo"></ul>
 
-    <!-- =================================================================
-         5. ABAS (ícone + texto em caixa alta, com a linha em cima)
-         ================================================================= -->
     <nav class="abasPerfil" role="tablist" aria-label="Seções do cliente">
       <button class="abaPerfil" type="button" role="tab" aria-selected="true" data-aba="pecas">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
@@ -193,12 +143,6 @@
       </button>
     </nav>
 
-    <!-- =================================================================
-         ABA PEÇAS — grade de fotos + FILTRO DE PEÇAS
-         [NOVO] busca (nome, categoria, observações), parte do corpo
-         (pelos destaques ou pelo select), estação, ocasião, categoria,
-         favoritas e ordenação. Clicar numa foto abre o detalhe da peça.
-         ================================================================= -->
     <div class="painelAba" id="painel-pecas" role="tabpanel">
       <div class="barraFiltros">
         <label class="campoBusca buscaFiltro">
@@ -234,9 +178,7 @@
       <div class="gradeFotos" id="painelPecas"></div>
     </div>
 
-    <!-- =================================================================
-         ABA LOOKS — grade de looks + FILTRO DE LOOKS
-         ================================================================= -->
+
     <div class="painelAba" id="painel-looks" role="tabpanel" hidden>
       <div class="barraFiltros">
         <label class="campoBusca buscaFiltro">
@@ -259,11 +201,7 @@
       <div class="gradeFotos" id="galeriaLooks"></div>
     </div>
 
-    <!-- =================================================================
-         ABA MONTAR LOOK — closet + manequim com ARRASTAR E SOLTAR
-         [NOVO] arraste a foto da peça do closet e solte no manequim:
-         ela encaixa sozinha na parte certa do corpo. No celular, toque.
-         ================================================================= -->
+   
     <div class="painelAba" id="painel-montar" role="tabpanel" hidden>
       <div class="estudioLook">
 
@@ -320,9 +258,7 @@
       </div>
     </div>
 
-    <!-- =================================================================
-         ABA FAVORITOS — looks e peças marcados com estrela
-         ================================================================= -->
+
     <div class="painelAba" id="painel-favoritos" role="tabpanel" hidden>
       <h2 class="tituloGrade">Looks favoritos</h2>
       <div class="gradeFotos" id="gradeLooksFavoritos"></div>
@@ -330,12 +266,6 @@
       <div class="gradeFotos" id="gradePecasFavoritas"></div>
     </div>
 
-    <!-- =================================================================
-         ABA RESUMO
-         [NOVO] Antes eram 4 caixas de "Gráfico em breve". A pedido, agora é
-         um resumo simples: poucos números e barras finas (sem biblioteca
-         de gráficos), mais os atalhos de Relatório e Plano de Imagem.
-         ================================================================= -->
     <div class="painelAba" id="painel-resumo" role="tabpanel" hidden>
       <div class="gradeResumo">
         <section class="cartaoResumo">
@@ -364,11 +294,6 @@
 
   </main>
 
-  <!-- =================================================================
-       JANELAS (MODAIS) — brancas, título centralizado, estilo Instagram
-       ================================================================= -->
-
-  <!-- detalhe de uma peça ou look ("publicação" aberta). Preenchido pelo JS. -->
   <div class="modal" id="modalPost" role="dialog" aria-modal="true" aria-label="Detalhe">
     <button class="fecharPost" type="button" data-fechar-modal aria-label="Fechar">
       <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -376,7 +301,6 @@
     <div class="cartaoPost" id="conteudoPost"></div>
   </div>
 
-  <!-- "..." do perfil: lista de opções empilhadas -->
   <div class="modal" id="modalMais" role="dialog" aria-modal="true" aria-label="Opções do cliente">
     <div class="cartaoModal cartaoConfirmacao">
       <div class="botoesEmpilhados primeiroSemLinha">
@@ -405,8 +329,6 @@
         <form method="POST" action="/cadastrar" class="formModal">
           <input class="campo" type="text" id="nome" name="nome" placeholder="Nome" aria-label="Nome" required>
           <input class="campo" type="email" id="email" name="email" placeholder="E-mail" aria-label="E-mail" autocomplete="off" required>
-          <!-- [REVISÃO] autocomplete="new-password": antes era "current-password" e o
-               navegador preenchia a senha da PRÓPRIA consultora no cadastro da cliente -->
           <input class="campo" type="password" id="senha" name="senha" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha" minlength="6" autocomplete="new-password" required>
           <label class="campoCheck">
             <input type="checkbox" id="is_consultora" name="is_consultora" value="true">
@@ -418,7 +340,6 @@
     </div>
   </div>
 
-  <!-- nova peça (como "Criar nova publicação": foto à esquerda, dados à direita) -->
   <div class="modal" id="balaoAdicionarPeca" role="dialog" aria-modal="true" aria-labelledby="tituloNovaPeca">
     <div class="cartaoModal cartaoModalLargo">
       <div class="cabecalhoModal" id="tituloNovaPeca">
@@ -434,8 +355,6 @@
       {% endwith %}
       <form method="POST" action="/adicionar_peca" enctype="multipart/form-data" id="formAdicionarPeca" class="formPeca">
         <input type="hidden" name="id_cliente" id="inputIdCliente">
-
-        <!-- área de foto com pré-visualização (também aceita arrastar a foto) -->
         <label class="areaFoto" id="areaFoto">
           <input type="file" id="imagem" name="imagem" accept="image/*" required>
           <img id="previaFoto" alt="" hidden>
@@ -477,7 +396,6 @@
     </div>
   </div>
 
-  <!-- categorias de peça (cada categoria fica ligada a uma parte do corpo) -->
   <div class="modal" id="balaoCategorias" role="dialog" aria-modal="true" aria-labelledby="tituloCategorias">
     <div class="cartaoModal cartaoModalMedio">
       <div class="cabecalhoModal" id="tituloCategorias">
@@ -488,7 +406,6 @@
         <form id="formCategoria" class="formModal">
           <input class="campo" type="text" id="nomeCategoria" name="nome" placeholder="Nome da categoria (ex.: Brinco)" aria-label="Nome da categoria" maxlength="100" required>
           <div class="grupoRadio">
-            <!-- valores 1 a 5 = tabela parte_corpo do banco -->
             <label class="opcaoRadio"><input type="radio" name="parte_corpo" value="1" required><span>Cabeça</span></label>
             <label class="opcaoRadio"><input type="radio" name="parte_corpo" value="2"><span>Parte de cima</span></label>
             <label class="opcaoRadio"><input type="radio" name="parte_corpo" value="3"><span>Parte de baixo</span></label>
@@ -503,11 +420,6 @@
     </div>
   </div>
 
-
-  <!-- [NOVO] ANÚNCIOS: roupas para comprar
-       O que a consultora cadastra aqui aparece no feed da cliente (marcado como
-       "Patrocinado") e na aba COMPRAR. Pode ser para todas as clientes ou só
-       para a cliente selecionada. Tabela "anuncio" (backend/migracao_anuncios.sql). -->
   <div class="modal" id="balaoAnuncios" role="dialog" aria-modal="true" aria-labelledby="tituloAnuncios">
     <div class="cartaoModal cartaoModalLargo">
       <div class="cabecalhoModal" id="tituloAnuncios">
@@ -553,7 +465,6 @@
     </div>
   </div>
 
-  <!-- confirmações (botões empilhados, como no Instagram) -->
   <div class="modal" id="modalConfirmacaoPeca" role="alertdialog" aria-modal="true">
     <div class="cartaoModal cartaoConfirmacao">
       <div class="textoConfirmacao"><h2>Excluir peça?</h2><p id="textoConfirmacaoPeca">A peça sai do guarda-roupa e dos looks em que aparece.</p></div>
@@ -584,7 +495,6 @@
     </div>
   </div>
 
-  <!-- sair (abre pelo link #modalSair, sem JavaScript) -->
   <div class="modal" id="modalSair" role="dialog" aria-modal="true">
     <div class="cartaoModal cartaoConfirmacao">
       <div class="textoConfirmacao"><h2>Sair da conta?</h2><p>Você vai precisar entrar de novo com e-mail e senha.</p></div>
@@ -595,11 +505,9 @@
     </div>
   </div>
 
-  <!-- aviso rápido (toast): "Look salvo", "Peça excluída"... -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </body>
-<!-- boneco.js primeiro: o gerenciamento.js usa PARTES_CORPO, escaparHtml, montarBoneco e montarManequim dele -->
 <script src="/static/boneco.js"></script>
 <script src="/static/gerenciamento.js"></script>
 </html>

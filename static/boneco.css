@@ -1,29 +1,3 @@
-/* =====================================================================
-   BONECO / MANEQUIM (compartilhado) — usado no gerenciamento e no feed
-   ---------------------------------------------------------------------
-   Duas partes:
-     1. .bonecoLook  -> miniatura do look (grade de looks, detalhe, feed)
-     2. .manequim    -> [NOVO] manequim grande com áreas de arrastar e soltar
-   O HTML é gerado em static/boneco.js (montarBoneco / montarManequim).
-
-   [NOVO VISUAL] Cores ORIGINAIS do sistema, fundo claro e limpo:
-     preto #111111, bege #a68a6e, linhas #e6e2da.
-   Os valores depois da vírgula em var(--x, valor) são "reservas": o feed
-   não carrega o tema.css, então ele usa esses valores direto.
-   ===================================================================== */
-
-/* ---------------------------------------------------------------------
-   1. MINIATURA DO LOOK — COLAGEM  [NOVO VISUAL]
-   ---------------------------------------------------------------------
-   Grade quadrada de cartões. O 1º cartão é a peça principal e, conforme
-   a quantidade, ele ocupa mais espaço (2 linhas). Cada classe qtdN
-   desenha a grade para N peças sem deixar buraco:
-     qtd1 [ A ]        qtd2 [A|B]        qtd3 [A|B]  (A ocupa 2 linhas)
-                                              [A|C]
-     qtd4 2x2          qtd5 [A|B|C]      qtd6 3x2
-                            [A|D|E]
-     qtd7/qtd8: 3x3 com o A ocupando 2 linhas     qtd9: 3x3
-   --------------------------------------------------------------------- */
 .colagemLook {
   display: grid;
   gap: 6px;
@@ -41,12 +15,10 @@
 .colagemLook.qtd7,
 .colagemLook.qtd8,
 .colagemLook.qtd9 { grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
-/* peça principal ocupando 2 linhas */
 .colagemLook.qtd3 > :first-child,
 .colagemLook.qtd5 > :first-child,
 .colagemLook.qtd7 > :first-child,
 .colagemLook.qtd8 > :first-child { grid-row: span 2; }
-/* com 7 peças sobra 1 espaço: a peça principal ocupa 2x2 */
 .colagemLook.qtd7 > :first-child { grid-column: span 2; }
 
 .cartaoColagem {
@@ -56,7 +28,6 @@
   min-height: 0;
   border-radius: 14px;
   overflow: hidden;
-  /* bege bem claro das cores originais */
   background: #f4f0ea;
   display: flex;
   align-items: center;
@@ -67,26 +38,17 @@
   height: 100%;
   object-fit: contain;
   padding: 10%;
-  /* "multiply" funde o fundo branco da foto com o bege do cartão:
-     a roupa parece recortada, sem o quadrado branco em volta */
   mix-blend-mode: multiply;
   transition: transform .3s ease;
 }
 .cartaoColagem:hover img { transform: scale(1.05); }
 .maisPecas { background: var(--preto, #111111); color: #fff; font-size: 1.1rem; font-weight: 600; }
 
-/* em miniaturas pequenas (grade 3 por linha) os cartões ficam mais justos */
+
 .tileFoto .colagemLook { gap: 3px; }
 .tileFoto .cartaoColagem { border-radius: 6px; }
 .tileFoto .cartaoColagem img { padding: 6%; }
 
-
-/* ---------------------------------------------------------------------
-   2. MANEQUIM INTERATIVO  [NOVO]
-   ---------------------------------------------------------------------
-   .manequim tem a MESMA proporção do SVG (200 x 460). As zonas são
-   posicionadas em % sobre ele, então encaixam no corpo em qualquer tamanho.
-   --------------------------------------------------------------------- */
 .manequim {
   position: relative;
   width: min(100%, 250px);
@@ -102,7 +64,7 @@
   filter: drop-shadow(0 12px 18px rgba(17, 17, 17, .12));
 }
 
-/* luz suave atrás do manequim (bem discreta no fundo claro) */
+
 .holofote {
   position: absolute;
   inset: -6% -10%;
@@ -110,14 +72,14 @@
   pointer-events: none;
 }
 
-/* "balançar": o manequim treme quando tenta salvar um look vazio */
+
 .manequim.balancar { animation: balancar .4s; }
 @keyframes balancar {
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
 }
 
-/* ---- áreas de soltar ---- */
+
 .zonaManequim {
   position: absolute;
   display: flex;
@@ -128,14 +90,12 @@
   transition: border-color .2s, background .2s, transform .2s;
 }
 
-/* posição de cada área sobre o corpo (em % do quadro 200 x 460) */
+
 .zonaCabeca  { top: 0%;  left: 30%; width: 40%; height: 15%; }
 .zonaTronco  { top: 16%; left: 17%; width: 66%; height: 33%; }
 .zonaPernas  { top: 48%; left: 26%; width: 48%; height: 43%; }
 .zonaPes     { top: 88%; left: 28%; width: 44%; height: 12%; }
 
-/* rótulo da área (pílula preta, como as etiquetas de marcação do Instagram):
-   aparece ao passar o mouse e enquanto arrasta uma peça */
 .rotuloZona {
   position: absolute;
   left: 50%;
@@ -161,8 +121,7 @@
 .zonaManequim:hover { border-color: var(--linhaForte, #d8d3ca); }
 .zonaManequim:not(.ocupada):hover .rotuloZona { opacity: 1; }
 
-/* enquanto ARRASTA uma peça (classe colocada no <body> pelo JS):
-   todas as áreas aparecem tracejadas e a área certa da peça fica bege */
+
 .arrastandoPeca .zonaManequim { border-color: var(--linhaForte, #d8d3ca); }
 .arrastandoPeca .zonaManequim .rotuloZona { opacity: .5; }
 .arrastandoPeca .zonaManequim.zonaAlvo {
@@ -170,10 +129,10 @@
   background: rgba(166, 138, 110, .12);
 }
 .arrastandoPeca .zonaManequim.zonaAlvo .rotuloZona { opacity: 1; }
-/* área sob o cursor no momento */
+
 .zonaManequim.sobre { transform: scale(1.03); background: rgba(166, 138, 110, .2); }
 
-/* ---- peças "vestidas" no manequim ---- */
+
 .pecasZona {
   position: relative;
   width: 100%;
@@ -196,7 +155,7 @@
 .pecaVestida + .pecaVestida { margin-left: -18%; }
 .pecaVestida:active { cursor: grabbing; }
 
-/* foto da peça num cartão branco com borda fina (visual "clean") */
+/* foto da peça num cartão branco com borda fina */
 .pecaVestida img {
   display: block;
   height: 100%;
@@ -210,7 +169,7 @@
   box-shadow: 0 6px 16px rgba(17, 17, 17, .12);
 }
 
-/* botão X para tirar a peça do manequim */
+/* botão para tirar a peça do manequim */
 .removerPecaVestida {
   position: absolute;
   top: -8px;
@@ -235,7 +194,7 @@
 .removerPecaVestida:focus-visible { opacity: 1; transform: none; }
 .removerPecaVestida:hover { background: var(--erro, #b6392f); }
 
-/* em telas de toque não existe "hover": o X fica sempre visível */
+
 @media (hover: none) {
   .removerPecaVestida { opacity: 1; transform: none; }
   .rotuloZona { opacity: .6; }
@@ -246,7 +205,7 @@
   to   { opacity: 1; transform: none; }
 }
 
-/* ---- bandeja de acessórios embaixo do manequim ---- */
+/* ---- bandeja de acessórios ---- */
 .zonaAcessorios {
   position: relative;
   min-height: 110px;

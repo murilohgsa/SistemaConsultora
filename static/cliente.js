@@ -1,37 +1,5 @@
-/* =====================================================================
-   TELA DA CLIENTE (feed) — estilo Instagram
-   ---------------------------------------------------------------------
-   [NOVO] Substitui o looksCliente.js nesta tela. Seções:
-
-     1. UTILITÁRIOS ......... funções pequenas usadas em todo o arquivo
-     2. ESTADO .............. looks, peças e anúncios carregados do Flask
-     3. ABAS ................ FEED | LOOKS | PEÇAS | COMPRAR
-     4. STORIES ............. círculos dos looks + visualizador em tela cheia
-     5. FEED ................ publicações dos looks com anúncios no meio
-     6. LOOKS ............... grade + busca + filtros
-     7. PEÇAS ............... grade + destaques por parte do corpo + busca
-     8. COMPRAR ............. grade dos anúncios + filtro por parte do corpo
-     9. DETALHE (POST) ...... janela de look, peça ou anúncio
-    10. INÍCIO .............. busca os dados e liga tudo
-
-   Rotas usadas (app.py):
-     GET  /meus_looks       looks da cliente logada
-     GET  /minhas_pecas     [NOVO] peças da cliente logada
-     GET  /anuncios         [NOVO] roupas para comprar (só as ativas para ela)
-     POST /favoritar_look/<id>
-
-   Depende do static/boneco.js (PARTES_CORPO, ICONES_PARTES, IMAGEM_PADRAO,
-   escaparHtml, montarBoneco), carregado antes no HTML.
-   ===================================================================== */
-
-
-/* =====================================================================
-   1. UTILITÁRIOS
-   ===================================================================== */
-
 const $ = id => document.getElementById(id);
 
-// Tira acentos e deixa minúsculo: assim "calca" encontra "Calça" na busca
 function normalizar(texto) {
   return (texto || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
@@ -39,8 +7,7 @@ function normalizar(texto) {
 function plural(qtd, singular, pluralTexto) {
   return `${qtd} ${qtd === 1 ? singular : pluralTexto}`;
 }
-
-// "há 3 dias", "há 2 horas" — como a data das publicações do Instagram
+//pega data, para salvar tempo
 function dataRelativa(iso) {
   const data = new Date(iso);
   if (!iso || isNaN(data)) return '';
@@ -52,14 +19,13 @@ function dataRelativa(iso) {
   if (dias < 7) return `há ${plural(dias, 'dia', 'dias')}`;
   return data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
 }
-
-// 129.9 -> "R$ 129,90"
+ //formatar preço
 function formatarPreco(valor) {
   if (valor === null || valor === undefined) return '';
   return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-// Só deixa usar links http(s) dentro de href (segurança)
+// Só deixa usar links http(s) dentro de href
 function linkSeguro(url) {
   return /^https?:\/\//i.test(url || '') ? url : '';
 }
@@ -73,8 +39,7 @@ function mostrarToast(texto) {
   timerToast = setTimeout(() => toast.classList.remove('visivel'), 2600);
 }
 
-// Guarda no navegador quais stories a cliente já viu (o anel some).
-// try/catch: o navegador pode bloquear o armazenamento (aba anônima etc.).
+// Guarda no navegador quais stories a cliente já viu.
 function lerVistos() {
   try { return JSON.parse(localStorage.getItem('ia_storiesVistos') || '[]'); } catch (e) { return []; }
 }
@@ -85,28 +50,21 @@ function marcarVisto(idLook) {
   try { localStorage.setItem('ia_storiesVistos', JSON.stringify(vistos.slice(-200))); } catch (e) { /* ignora */ }
 }
 
-// Ícones de linha fina, iguais aos da tela da consultora
+// Ícones de linha fina
 const ICONE_ESTRELA = '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.9-4.3 4.2 1 6-5.2-2.8-5.2 2.8 1-6-4.3-4.2 5.9-.9Z"/></svg>';
 const ICONE_CABIDE = '<svg viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 1 2-2c0 1-1 1.5-2 2.2V9l9 6c1 .7.6 2-.6 2H3.6c-1.2 0-1.6-1.3-.6-2l9-6"/></svg>';
 const ICONE_SACOLA = '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 const ICONE_SETA = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const FOTO_CONSULTORA = '/static/img/avatar_generico.svg';
 
-// [NOVO VISUAL] Nome de quem montou o look, em DESTAQUE: cor bege/marrom do
-// sistema + selo de "consultora" (como o selo de verificado do Instagram).
-// Usado no feed, no detalhe do look e no story.
 const NOME_CONSULTORA = `<strong class="nomeConsultora">Isabela Andrade<svg class="seloConsultora" viewBox="0 0 24 24" aria-label="Consultora"><path d="M12 2l2.4 2.1 3.2-.4.9 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.1-3.2.4-.9-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.9-3.1 3.2.4Z"/><path class="check" d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg></strong>`;
 
 
-/* =====================================================================
-   2. ESTADO
-   ===================================================================== */
+var looks = [];          // /meus_looks
+var pecas = [];          // /minhas_pecas
+var anuncios = [];       // /anuncios
 
-var looks = [];          // de /meus_looks
-var pecas = [];          // de /minhas_pecas
-var anuncios = [];       // de /anuncios
-
-const filtroLooks = { texto: '', tipo: 'todos' };            // tipo: todos | favoritos | id da categoria
+const filtroLooks = { texto: '', tipo: 'todos' };           
 const filtroPecas = { texto: '', parte: 'todas', estacao: '' };
 const filtroComprar = { parte: 'todas' };
 
@@ -122,9 +80,7 @@ function atualizarNumeros() {
 }
 
 
-/* =====================================================================
-   3. ABAS
-   ===================================================================== */
+//gerenciamento de abas
 
 function abaAtiva() {
   const aba = document.querySelector('.abaPerfil[aria-selected="true"]');
@@ -148,7 +104,7 @@ function renderizarAbaAtiva() {
 
 function iniciarAbas() {
   document.querySelectorAll('.abaPerfil').forEach(aba => aba.addEventListener('click', () => trocarAba(aba.dataset.aba)));
-  // botões fora das abas que levam a uma aba (ex.: a sacola da barra superior)
+  // botões fora das abas que levam a uma aba
   document.querySelectorAll('[data-ir-aba]').forEach(botao => botao.addEventListener('click', () => {
     trocarAba(botao.dataset.irAba);
     document.querySelector('.abasPerfil').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -159,14 +115,7 @@ function iniciarAbas() {
 }
 
 
-/* =====================================================================
-   4. STORIES  [NOVO]
-   ---------------------------------------------------------------------
-   Cada look vira um círculo no topo, com a foto da peça principal.
-   Clicar abre o visualizador em tela cheia: barrinhas de progresso no
-   topo, o look no meio e as peças embaixo. Ele avança sozinho a cada
-   6 segundos; tocar à direita avança, à esquerda volta, ESC fecha.
-   ===================================================================== */
+//story
 
 const TEMPO_STORY = 6000;
 let indiceStory = 0;
@@ -208,7 +157,7 @@ function fecharStory() {
   clearTimeout(timerStory);
   $('visualizadorStory').hidden = true;
   document.body.classList.remove('semRolagem');
-  renderizarStories();   // atualiza os anéis (os vistos ficam cinza)
+  renderizarStories();   // atualiza anéis
 }
 
 function mostrarStory() {
@@ -216,7 +165,7 @@ function mostrarStory() {
   if (!look) { fecharStory(); return; }
   marcarVisto(look.id_look);
 
-  // barrinhas: as anteriores cheias, a atual enchendo (animação no CSS), as próximas vazias
+  // barrinhas anteriores, ficam cheias
   $('barrasStory').innerHTML = looks.map((_, i) => `
     <span class="barraStory ${i < indiceStory ? 'cheia' : ''}">
       <span class="${i === indiceStory ? 'enchendo' : ''}" style="animation-duration:${TEMPO_STORY}ms"></span>
@@ -257,13 +206,7 @@ function iniciarStories() {
 }
 
 
-/* =====================================================================
-   5. FEED  [NOVO]
-   ---------------------------------------------------------------------
-   Publicações dos looks, uma embaixo da outra (como a página inicial do
-   Instagram). A cada 2 looks entra um anúncio "Patrocinado" de roupa
-   para comprar, se a consultora tiver cadastrado algum.
-   ===================================================================== */
+//feed
 
 const LOOKS_ENTRE_ANUNCIOS = 2;
 
@@ -291,7 +234,7 @@ function postLook(look) {
     </article>`;
 }
 
-// Anúncio no meio do feed: foto grande + faixa "Comprar" (como os anúncios do Instagram)
+// anúncio no meio do feed
 function postAnuncio(anuncio) {
   const link = linkSeguro(anuncio.link);
   return `
@@ -325,7 +268,7 @@ function renderizarFeed() {
     return;
   }
 
-  // intercala: look, look, anúncio, look, look, anúncio... (anúncios que sobrarem vão no fim)
+  // intercala
   const partes = [];
   let a = 0;
   looks.forEach((look, i) => {
@@ -337,7 +280,7 @@ function renderizarFeed() {
   ligarBotoes(lista);
 }
 
-// Liga os botões de abrir/favoritar dentro de um container (feed, grades, post)
+// Liga os botões de abrir/favoritar dentro de um container
 function ligarBotoes(container) {
   container.querySelectorAll('[data-abrir-look]').forEach(b => b.addEventListener('click', () => abrirPostLook(b.dataset.abrirLook)));
   container.querySelectorAll('[data-abrir-anuncio]').forEach(b => b.addEventListener('click', () => abrirPostAnuncio(b.dataset.abrirAnuncio)));
@@ -364,11 +307,9 @@ async function favoritarLook(idLook) {
 }
 
 
-/* =====================================================================
-   6. LOOKS — grade + busca + filtros
-   ===================================================================== */
+//looks
 
-// Chips: Todos, Favoritos e só as categorias que os looks desta cliente usam
+//filtros 
 function renderizarFiltrosLooks() {
   const usadas = new Map();
   looks.forEach(l => l.categorias.forEach(c => usadas.set(String(c.id_categoria_look), c.nome)));
@@ -404,7 +345,7 @@ function tileLook(look) {
       <span class="camadaTile"><strong>${escaparHtml(look.titulo)}</strong><span>${plural(look.pecas.length, 'peça', 'peças')}</span></span>
     </button>`;
 }
-
+//carregar looks filtrados
 function renderizarLooks() {
   renderizarFiltrosLooks();
   const grade = $('gradeLooks');
@@ -418,9 +359,7 @@ function renderizarLooks() {
 }
 
 
-/* =====================================================================
-   7. PEÇAS — guarda-roupa da cliente
-   ===================================================================== */
+//peças
 
 function renderizarDestaquesPecas() {
   const lista = $('destaquesPecas');
@@ -477,12 +416,10 @@ function iniciarFiltros() {
 }
 
 
-/* =====================================================================
-   8. COMPRAR — roupas sugeridas pela consultora  [NOVO]
-   ===================================================================== */
+//comprar
 
 function renderizarComprar() {
-  // chips de parte do corpo (só as partes que têm anúncio)
+  //parte do corpo
   const partesUsadas = [...new Set(anuncios.map(a => a.parte_corpo).filter(p => PARTES_CORPO[p]))].sort();
   $('filtrosComprar').innerHTML = [['todas', 'Tudo'], ...partesUsadas.map(p => [String(p), PARTES_CORPO[p]])]
     .map(([valor, nome]) => `<button class="chip" type="button" data-parte="${valor}" aria-pressed="${filtroComprar.parte === valor}">${nome}</button>`)
@@ -507,10 +444,7 @@ function renderizarComprar() {
   ligarBotoes(grade);
 }
 
-
-/* =====================================================================
-   9. DETALHE (POST) — mesma janela da tela da consultora
-   ===================================================================== */
+//detalhe
 
 function abrirModalPost() {
   $('modalPost').classList.add('aberto');
@@ -606,17 +540,10 @@ function iniciarModal() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModalPost(); });
 }
 
-// Usado pelo notificacoes.js: clicar numa notificação abre o look aqui mesmo
+// abrir look em notificações
 window.abrirLookCliente = idLook => {
   if (buscarLook(idLook)) abrirPostLook(idLook);
 };
-
-
-/* =====================================================================
-   10. INÍCIO
-   As três buscas acontecem ao mesmo tempo (Promise.all). Se uma falhar
-   (ex.: anúncios), as outras continuam aparecendo.
-   ===================================================================== */
 
 function buscarJson(url) {
   return fetch(url).then(res => (res.ok ? res.json() : [])).catch(() => []);

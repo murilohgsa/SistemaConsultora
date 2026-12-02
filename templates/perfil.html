@@ -4,14 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Isabela Andrade — Meu perfil</title>
-<!--
-  [NOVO VISUAL] "Meu perfil" da cliente no estilo Instagram ("Editar perfil"):
-  cartão cinza com foto e nome, lista com os dados e o botão de sair.
-  Mesmas cores e fontes originais. Estilos: tema.css + gerenciamento.css
-  (barra superior) + cliente.css (seção "MEU PERFIL").
-  [REVISÃO] as linhas antes eram links "#" que não faziam nada (pareciam
-  clicáveis). Agora são só informação, até existir a edição de dados.
--->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +21,7 @@
       </a>
       <span class="logo">Isabela Andrade</span>
       <div class="acoesTopo">
-        <!-- sininho: o número e a lista vêm de /notificacoes (static/notificacoes.js) -->
+
         <div class="areaNotificacoes">
           <button class="botaoIcone botaoNotificacao" id="btnNotificacoes" type="button"
                   aria-label="Notificações" aria-expanded="false" aria-controls="painelNotificacoes">
@@ -47,8 +39,6 @@
 
   <main class="paginaSimples">
     <h1 class="tituloPaginaSimples">Meu perfil</h1>
-
-    <!-- foto + nome + e-mail, no cartão cinza do Instagram -->
     <div class="cartaoIdentidade">
       <span class="fotoIdentidade">
         <img src="{{ (cliente.foto_perfil if cliente else None) or url_for('static', filename='img/foto_perfil.jpg') }}" alt="Foto de perfil">
@@ -93,6 +83,5 @@
   <div class="avisoNovoLook" id="avisoNovoLook" role="status" hidden></div>
 
 </body>
-<!-- [REVISÃO] removido <script src="/static/script.js">: o arquivo não existe no projeto (dava erro 404 no console) -->
 <script src="/static/notificacoes.js"></script>
 </html>

@@ -1,23 +1,3 @@
-/* =====================================================================
-   GERENCIAMENTO (tela da consultora) — layout "clean" estilo Instagram
-   ---------------------------------------------------------------------
-   [NOVO VISUAL] Reescrito do zero. As cores e fontes são as ORIGINAIS do
-   sistema (variáveis do static/tema.css, carregado antes deste arquivo).
-   Do Instagram vem a ESTRUTURA:
-     1. barra superior branca com logo, busca e ícones
-     2. "stories" (círculos) com os clientes
-     3. cabeçalho do perfil: foto grande, nome, botões e números
-     4. "destaques" (círculos menores) com as partes do corpo
-     5. abas com ícone e texto em caixa alta, com a linha EM CIMA da aba ativa
-     6. grade de fotos quadradas, 3 por linha, com camada escura no hover
-     7. "publicação" aberta: foto à esquerda, informações à direita
-   No fim do arquivo ficam os ajustes para celular.
-   ===================================================================== */
-
-
-/* =====================================================================
-   1. BARRA SUPERIOR
-   ===================================================================== */
 .barraTopo {
   position: sticky;
   top: 0;
@@ -45,19 +25,12 @@
 .acoesTopo { display: flex; align-items: center; gap: 4px; }
 
 
-/* =====================================================================
-   PÁGINA (coluna central com largura máxima, como o perfil do Instagram)
-   ===================================================================== */
 .paginaPerfil {
   max-width: 975px;
   margin: 0 auto;
   padding: 0 20px 60px;
 }
 
-
-/* =====================================================================
-   2. STORIES (clientes) + filtro de clientes
-   ===================================================================== */
 .areaStories {
   padding: 18px 0 8px;
   border-bottom: 1px solid var(--linha);
@@ -105,8 +78,6 @@
   color: var(--preto);
 }
 
-/* anel do story: degradê nos tons originais (bege -> marrom -> preto).
-   Só aparece em quem já tem looks (como story "não visto"). */
 .anelStory {
   width: 70px;
   height: 70px;
@@ -118,7 +89,7 @@
 .anelStory.semAnel { background: var(--linhaForte); padding: 1.5px; }
 .story:hover .anelStory { transform: scale(1.04); }
 
-/* foto com a borda branca entre a foto e o anel */
+
 .fotoStory {
   display: flex;
   align-items: center;
@@ -141,16 +112,13 @@
   white-space: nowrap;
 }
 
-/* cliente selecionado: nome em negrito e um pontinho embaixo */
+/* cliente selecionado, nome em negrito e um pontinho embaixo */
 .itemCliente[aria-current="true"] .nomeStory { font-weight: 600; }
 .itemCliente[aria-current="true"] .anelStory { box-shadow: 0 0 0 2px var(--papel), 0 0 0 3.5px var(--preto); }
 
 .semClientes { margin: 4px 0 12px; color: var(--cinza); font-size: .86rem; }
 
 
-/* =====================================================================
-   3. CABEÇALHO DO PERFIL
-   ===================================================================== */
 .cabecalhoPerfil {
   display: grid;
   grid-template-columns: 290px 1fr;
@@ -182,7 +150,6 @@
 .botaoMais { width: 34px; height: 34px; }
 .botaoMais svg { fill: currentColor; }
 
-/* números: "12 peças · 4 looks · 2 favoritos" */
 .numerosPerfil {
   list-style: none;
   margin: 0;
@@ -197,10 +164,6 @@
 .emailPerfil { font-weight: 600; }
 .dicaPerfil { color: var(--cinza); }
 
-
-/* =====================================================================
-   4. DESTAQUES (partes do corpo)
-   ===================================================================== */
 .destaques {
   list-style: none;
   margin: 0;
@@ -252,13 +215,9 @@
 .iconeDestaque svg { width: 28px; height: 28px; fill: none; stroke: var(--cinza); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .nomeDestaque { font-size: .74rem; font-weight: 600; text-align: center; line-height: 1.2; }
 .destaque:hover .circuloDestaque { border-color: var(--cinzaClaro); }
-/* destaque ativo (filtrando as peças): borda preta mais grossa */
 .destaque.ativo .circuloDestaque { border: 2px solid var(--preto); padding: 2px; }
 
 
-/* =====================================================================
-   5. ABAS (linha em cima da aba ativa, igual ao Instagram)
-   ===================================================================== */
 .abasPerfil {
   display: flex;
   justify-content: center;
@@ -286,10 +245,6 @@
 .abaPerfil:hover { color: var(--preto); }
 .abaPerfil[aria-selected="true"] { color: var(--preto); border-top-color: var(--preto); }
 
-
-/* =====================================================================
-   FILTROS (barra discreta acima da grade)
-   ===================================================================== */
 .barraFiltros {
   display: flex;
   flex-wrap: wrap;
@@ -312,9 +267,6 @@
 .linhaContagem .botao { height: 28px; }
 
 
-/* =====================================================================
-   6. GRADE DE FOTOS (3 colunas quadradas, espaço fino entre elas)
-   ===================================================================== */
 .gradeFotos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -336,7 +288,7 @@
 }
 .tileFoto > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* tile de look: a colagem do look (boneco.css) ocupa o quadrado inteiro */
+
 .tileLook { background: var(--branco); }
 .bonecoTile {
   position: absolute;
@@ -347,7 +299,6 @@
   padding: 6px;
 }
 
-/* ícone no canto (estrela de favorito), como o ícone de "carrossel" do Instagram */
 .marcaTile {
   position: absolute;
   top: 8px;
@@ -358,7 +309,6 @@
 }
 .marcaTile svg { width: 100%; height: 100%; fill: var(--branco); stroke: var(--branco); stroke-width: 1.4; stroke-linejoin: round; }
 
-/* camada escura com nome e categoria ao passar o mouse */
 .camadaTile {
   position: absolute;
   inset: 0;
@@ -389,10 +339,6 @@
 }
 .dicaVazia { margin: 8px 0 16px; color: var(--cinza); font-size: .85rem; }
 
-
-/* =====================================================================
-   MONTAR LOOK (closet | provador | novo look)
-   ===================================================================== */
 .estudioLook {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr) 280px;
@@ -419,14 +365,12 @@
 .cabecalhoColuna h2 { margin: 0; font-size: .95rem; font-weight: 600; }
 .contagemColuna { font-size: .78rem; color: var(--cinza); }
 
-/* ---- closet ---- */
 .closet { position: sticky; top: 76px; transition: border-color var(--transicao), background var(--transicao); }
 .closet .campoBusca .campo { height: 34px; font-size: .82rem; }
 .filtrosCloset { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
 .filtrosCloset .campo { width: 100%; padding-right: 26px; background-position: right 6px center; }
 .dicaCloset { margin: 0 0 10px; font-size: .74rem; color: var(--cinzaClaro); }
 
-/* enquanto arrasta uma peça DO manequim, o closet indica que aceita soltar */
 .closet.soltarAqui { border: 1.5px dashed var(--destaque); background: var(--destaqueFundo); }
 
 .gradeCloset {
@@ -466,7 +410,6 @@
 }
 .pecaCloset:hover .nomePecaCloset { opacity: 1; }
 
-/* peça já no look: fica clarinha e ganha um "check" (como selecionar fotos no Instagram) */
 .marcaNoLook {
   position: absolute;
   top: 5px;
@@ -481,14 +424,12 @@
   justify-content: center;
 }
 .marcaNoLook svg { width: 12px; height: 12px; fill: none; stroke: var(--branco); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-/* o círculo vazio só aparece ao passar o mouse; marcado, fica sempre visível */
 .pecaCloset:not(.noLook) .marcaNoLook { opacity: 0; transition: opacity var(--transicao); }
 .pecaCloset:hover .marcaNoLook { opacity: 1; }
 .pecaCloset.noLook img { opacity: .45; }
 .pecaCloset.noLook .marcaNoLook { background: var(--preto); border-color: var(--preto); }
 .pecaCloset.noLook .marcaNoLook svg { opacity: 1; }
 
-/* ---- provador (manequim) ---- */
 .palcoManequim { overflow: hidden; }
 .palcoManequim .areaManequim { overflow: hidden; }   /* a luz atrás do manequim não pode criar rolagem lateral */
 .areaManequim {
@@ -501,7 +442,6 @@
   background: var(--papel);
 }
 
-/* ---- novo look ---- */
 .listaResumoLook { display: flex; flex-direction: column; gap: 12px; max-height: 300px; overflow-y: auto; }
 .listaResumoLook .dicaVazia { margin: 0; }
 .grupoResumo { display: flex; flex-direction: column; gap: 6px; }
@@ -547,10 +487,6 @@
 .novaCategoriaLook .botao { height: 32px; }
 .botaoSalvar { width: 100%; height: 38px; }
 
-
-/* =====================================================================
-   RESUMO (sem gráficos: barras finas e miniaturas)
-   ===================================================================== */
 .gradeResumo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -595,10 +531,6 @@
 .emBreve { background: var(--papel); border-style: dashed; }
 .emBreve p { margin: 0; color: var(--cinza); font-size: .86rem; }
 
-
-/* =====================================================================
-   7. PUBLICAÇÃO ABERTA (detalhe de peça ou look)
-   ===================================================================== */
 .fecharPost {
   position: absolute;
   top: 12px;
@@ -670,7 +602,6 @@
 .pecasPost span { display: flex; flex-direction: column; min-width: 0; }
 .pecasPost small { color: var(--cinza); }
 
-/* fileira de ícones de ação (como curtir / comentar / salvar) */
 .acoesPost {
   display: flex;
   gap: 2px;
@@ -689,10 +620,6 @@
   color: var(--cinzaClaro);
 }
 
-
-/* =====================================================================
-   OUTROS MODAIS
-   ===================================================================== */
 .primeiroSemLinha > *:first-child { border-top: 0; }
 
 .formModal { display: flex; flex-direction: column; gap: 10px; }
@@ -700,7 +627,6 @@
 .campoCheck { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--cinza); cursor: pointer; }
 .campoCheck input { width: 16px; height: 16px; accent-color: var(--preto); }
 
-/* opções de rádio como "pílulas" (estação, ocasião, parte do corpo) */
 .grupoCampo { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .grupoRadio { display: flex; flex-wrap: wrap; gap: 6px; }
 .opcaoRadio input { position: absolute; opacity: 0; pointer-events: none; }
@@ -719,7 +645,6 @@
 .opcaoRadio input:checked + span { background: var(--preto); border-color: var(--preto); color: var(--branco); }
 .opcaoRadio input:focus-visible + span { outline: 2px solid var(--destaque); outline-offset: 2px; }
 
-/* nova peça: foto à esquerda, campos à direita (como "Criar publicação") */
 .cartaoModalLargo { width: min(860px, 100%); }
 .cartaoModalMedio { width: min(520px, 100%); }
 .msgModal { margin: 12px 16px 0; }
@@ -749,10 +674,6 @@
 .etiqueta.vazio { background: transparent; color: var(--cinzaClaro); padding: 0; }
 
 
-
-/* =====================================================================
-   [NOVO] ANÚNCIOS (roupas para comprar) — janela da consultora
-   ===================================================================== */
 .linhaDupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .listaAnunciosArea { border-top: 1px solid var(--linha); }
 .listaAnuncios { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -765,10 +686,8 @@
 .listaAnuncios .botao { height: 30px; padding: 0 10px; font-size: .78rem; }
 .listaAnuncios .excluirAnuncio { color: var(--erro); }
 
+/*tornando responsivo*/
 
-/* =====================================================================
-   CELULAR E TABLET
-   ===================================================================== */
 @media (max-width: 1000px) {
   .estudioLook { grid-template-columns: 240px minmax(0, 1fr); }
   .resumoLook { grid-column: 1 / -1; }

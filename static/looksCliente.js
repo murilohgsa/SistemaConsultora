@@ -1,19 +1,3 @@
-/* =====================================================================
-   LOOKS NA TELA DO CLIENTE (feed / Guarda Roupa)
-   ---------------------------------------------------------------------
-   Fluxo:
-   1. Busca /meus_looks: os looks que a consultora criou para o cliente logado.
-   2. Monta os filtros: "Todos", "Favoritos" e as categorias de look que
-      aparecem nesses looks (Inverno, Festa, Casamento...).
-   3. Mostra os looks em cards com o "boneco" (função montarBoneco do boneco.js).
-   4. A busca filtra pelo nome do look ou pelo nome de alguma peça.
-   5. Clicar num card abre o detalhe do look; a estrela marca como favorito
-      (/favoritar_look/<id>).
-   6. Se a página abrir com ?look=ID (vindo de uma notificação), já abre
-      o detalhe daquele look.
-   Precisa do static/boneco.js carregado antes.
-   ===================================================================== */
-
 const gradeLooks = document.getElementById('gradeLooks');
 const filtrosLooks = document.getElementById('filtrosLooks');
 const buscaLooks = document.getElementById('buscaLooks');
@@ -120,7 +104,7 @@ function renderizarGrade() {
           </span>
         </span>
       </button>
-      <!-- a estrela fica fora do botão do card (botão dentro de botão não é permitido) -->
+      <!-- a estrela fica fora do botão do card -->
       <button class="estrela" type="button" data-id="${look.id_look}" aria-pressed="${look.is_favorito}"
               aria-label="${look.is_favorito ? 'Remover dos' : 'Adicionar aos'} favoritos: ${escaparHtml(look.titulo)}">
         ${ICONE_ESTRELA}
@@ -248,7 +232,7 @@ function carregarMeusLooks() {
 function iniciarLooksCliente() {
   if (!gradeLooks) return;
 
-  // busca: filtra enquanto digita
+  // busca, filtra enquanto digita
   buscaLooks.addEventListener('input', () => {
     textoBusca = normalizar(buscaLooks.value.trim());
     renderizarGrade();

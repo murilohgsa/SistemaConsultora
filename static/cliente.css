@@ -1,29 +1,9 @@
-/* =====================================================================
-   TELAS DA CLIENTE — estilo Instagram (feed, perfil e adicionar peça)
-   ---------------------------------------------------------------------
-   [NOVO VISUAL] Carregado DEPOIS do tema.css e do gerenciamento.css.
-   Os componentes comuns (barra superior, stories, cabeçalho do perfil,
-   abas, grade de fotos, janela de publicação) vêm do gerenciamento.css,
-   então a tela da cliente fica com a mesma cara da tela da consultora.
-   Aqui ficam só as partes que existem apenas para a cliente:
-     1. ajustes gerais e da barra superior
-     2. stories dos looks + visualizador em tela cheia
-     3. feed de publicações (looks e anúncios "Patrocinado")
-     4. aba COMPRAR
-     5. página "Meu perfil"
-     6. página "Adicionar peça"
-   ===================================================================== */
-
-/* o notificacoes.css usa estes nomes de cor (vindos do antigo login.css) */
 :root { --black: #111111; --accent: #a68a6e; }
 
 /* trava a rolagem da página enquanto o story está aberto */
 body.semRolagem { overflow: hidden; }
 
 
-/* =====================================================================
-   1. BARRA SUPERIOR
-   ===================================================================== */
 .barraTopo .acoesTopo { margin-left: auto; }
 .fotoTopo {
   width: 30px;
@@ -36,23 +16,19 @@ body.semRolagem { overflow: hidden; }
 }
 .fotoTopo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* chips de filtro com rolagem lateral (looks e comprar) */
+/* filtro */
 .chipsFiltro { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 12px; }
 .chipsFiltro .chip { flex: none; }
 
 
-/* =====================================================================
-   2. STORIES DOS LOOKS
-   ===================================================================== */
 .areaStories.semFiltros { padding-top: 22px; }
-/* a foto do story é uma peça (fundo branco): "contain" para não cortar a roupa */
 .fotoStoryLook { background: var(--branco); }
 .fotoStoryLook img { object-fit: contain; padding: 8px; }
 .storyCarregando .fotoStory { animation: piscar 1.2s infinite alternate; }
 @keyframes piscar { to { opacity: .4; } }
 .semStories { color: var(--cinza); font-size: .86rem; padding: 18px 0; }
 
-/* ---- visualizador em tela cheia ---- */
+/* visualizador em tela cheia */
 .visualizadorStory {
   position: fixed;
   inset: 0;
@@ -70,12 +46,9 @@ body.semRolagem { overflow: hidden; }
   flex-direction: column;
   border-radius: 10px;
   overflow: hidden;
-  /* fundo branco: o fundo branco das fotos das peças "some" e o look
-     parece recortado (o mesmo efeito do feed) */
   background: var(--branco);
 }
 
-/* barrinhas de progresso no topo (uma por look) */
 .barrasStory { display: flex; gap: 4px; padding: 10px 10px 0; position: relative; z-index: 3; }
 .barraStory { flex: 1; height: 2px; border-radius: 2px; background: rgba(17, 17, 17, .18); overflow: hidden; }
 .barraStory span { display: block; height: 100%; width: 0; background: var(--preto); }
@@ -133,9 +106,7 @@ body.semRolagem { overflow: hidden; }
 .avancarStory { right: 0; }
 
 
-/* =====================================================================
-   3. FEED DE PUBLICAÇÕES
-   ===================================================================== */
+/* feed */
 .listaPosts {
   display: flex;
   flex-direction: column;
@@ -157,9 +128,6 @@ body.semRolagem { overflow: hidden; }
 .autorFeed { display: flex; flex-direction: column; line-height: 1.2; font-size: .86rem; }
 .autorFeed small { color: var(--cinza); font-size: .74rem; }
 
-/* [NOVO VISUAL] quem montou o look aparece em DESTAQUE: nome na cor de
-   destaque do sistema (bege/marrom #a68a6e), com selo de consultora, e a
-   foto com o anel em degradê dos stories */
 .nomeConsultora {
   display: inline-flex;
   align-items: center;
@@ -177,7 +145,7 @@ body.semRolagem { overflow: hidden; }
 }
 .fotoConsultora img { border-radius: 50%; border: 2px solid var(--branco); }
 
-/* foto da publicação: quadrada, com o look montado (boneco) no meio */
+/* foto da publicação */
 .midiaFeed {
   display: flex;
   align-items: center;
@@ -206,7 +174,7 @@ body.semRolagem { overflow: hidden; }
 .verPecas:hover { color: var(--preto); }
 .legendaFeed time { color: var(--cinzaClaro); font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; }
 
-/* faixa "Comprar >" embaixo da foto do anúncio (padrão dos anúncios do Instagram) */
+/* faixa "Comprar" */
 .faixaComprar {
   display: flex;
   align-items: center;
@@ -227,12 +195,10 @@ body.semRolagem { overflow: hidden; }
 .postAnuncio .legendaFeed { padding-top: 10px; }
 
 
-/* =====================================================================
-   4. COMPRAR
-   ===================================================================== */
+/* comprar */
 .introComprar { margin: 6px 0 12px; color: var(--cinza); font-size: .88rem; }
 .tileAnuncio > img { object-fit: cover; }
-/* etiqueta de preço no canto da foto (como "tags de produto") */
+/* etiqueta de preço no canto da foto */
 .precoTile {
   position: absolute;
   left: 8px;
@@ -249,10 +215,6 @@ body.semRolagem { overflow: hidden; }
 .linkLook { padding: 0; border: 0; background: none; color: var(--preto); font-weight: 600; font-size: .86rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .textoPost .rotuloSecao { display: block; margin: 16px 0 10px; }
 
-
-/* =====================================================================
-   5. MEU PERFIL (como o "Editar perfil" do Instagram)
-   ===================================================================== */
 .paginaSimples { max-width: 620px; margin: 0 auto; padding: 28px 20px 60px; }
 .voltarTopo { margin-right: 4px; }
 .tituloPaginaSimples { margin: 0 0 20px; font-size: 1.25rem; font-weight: 600; }
@@ -282,9 +244,7 @@ body.semRolagem { overflow: hidden; }
 .botaoSairPerfil:hover { background: var(--erroFundo); }
 
 
-/* =====================================================================
-   6. ADICIONAR PEÇA (como "Criar nova publicação")
-   ===================================================================== */
+/* adicionar peça */
 .cartaoNovaPeca {
   background: var(--branco);
   border: 1px solid var(--linha);
@@ -295,9 +255,7 @@ body.semRolagem { overflow: hidden; }
 .cartaoNovaPeca .areaFoto { min-height: 320px; }
 
 
-/* =====================================================================
-   CELULAR
-   ===================================================================== */
+/* tornando responsivo para celular */
 @media (max-width: 735px) {
   .listaPosts { gap: 12px; margin-top: 6px; }
   .post { border-radius: 0; border-left: 0; border-right: 0; }
